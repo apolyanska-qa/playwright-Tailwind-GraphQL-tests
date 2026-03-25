@@ -1,0 +1,54 @@
+name: Playwright Tests (UI & API)
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+
+    # 1. UI Automation Setup & Run
+    - name: Install UI Dependencies
+      run: npm install
+      working-directory: ./ui-automation
+
+    - name: Install Playwright Browsers
+      run: npx playwright install --with-deps
+      working-directory: ./ui-automation
+
+    - name: Run UI Tests
+      run: npx playwright test
+      working-directory: ./ui-automation
+
+    # 2. API Automation Setup & Run
+    - name: Install API Dependencies
+      run: npm install
+      working-directory: ./api-automation
+
+    - name: Run API Tests
+      run: npx playwright test
+      working-directory: ./api-automation
+
+    # 3. Upload Reports (Optional: Combined)
+    - name: Upload UI Report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: ui-test-report
+        path: ui-automation/playwright-report/
+        
+    - name: Upload API Report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: api-test-report
+        path: api-automation/playwright-report/
